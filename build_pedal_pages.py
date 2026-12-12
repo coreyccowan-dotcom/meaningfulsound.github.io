@@ -3,11 +3,10 @@
 
     python3 build_pedal_pages.py
 
-The audited-and-shipped set comes from AVAILABLE_IDS + AVAILABLE_PREFIXES
-in build_profiles_page.py (single source of truth). Per-pedal one-liners
-come from the "now" tuples in build_brand_pages.py (no new copy is
-authored here). Everything else — machine names, control counts,
-preset slots — is read from the profile JSON.
+What is available / releasing / withheld comes from the release manifest
+(site_data). Per-pedal one-liners come from build_brand_pages.brand_plan()
+(no new copy is authored here). Everything else — machine names, control
+counts, preset slots — is read from the released profile snapshot.
 
 Emits: PedalEditor/{brand-slug}/{pedal-slug}/index.html
 
@@ -26,72 +25,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_ROOT = os.path.join(HERE, "PedalEditor")
-PROFILE_DIR = os.path.join(
-    os.path.dirname(HERE), "PedalEditor",
-    "PedalEditorCore", "Sources", "PedalEditorCore",
-    "Resources", "PedalProfiles",
-)
 SHOTS_DIR = os.path.join(OUT_ROOT, "screenshots")
 
 sys.path.insert(0, HERE)
-from build_profiles_page import AVAILABLE_IDS, AVAILABLE_PREFIXES, is_available
+import site_data
 import build_brand_pages as bbp
-
-
-# JSON id prefix → (site brand slug, human brand name)
-BRAND_MAP = {
-    "strymon-":       ("strymon",         "Strymon"),
-    "walrus-":        ("walrus-audio",    "Walrus Audio"),
-    "meris-":         ("meris",           "Meris"),
-    "uafx-":          ("uafx",            "UAFX"),
-    "line6-":         ("line-6",          "Line 6"),
-    "chasebliss-":    ("chase-bliss",     "Chase Bliss"),
-    "hologram-":      ("hologram",        "Hologram"),
-    "eventide-":      ("eventide",        "Eventide"),  # excluded via AVAILABLE
-    "alexander-":     ("alexander",       "Alexander Pedals"),
-    "boss-":          ("boss",            "Boss"),
-    "digitech-":      ("digitech",        "DigiTech"),
-    "ehx-":           ("ehx",             "Electro-Harmonix"),
-    "empress-":       ("empress",         "Empress Effects"),
-    "gfi-":           ("gfi",             "GFI System"),
-    "jacksonaudio-":  ("jackson-audio",   "Jackson Audio"),
-    "keeley-":        ("keeley",          "Keeley Electronics"),
-    "oldbloodnoise-": ("old-blood-noise", "Old Blood Noise"),
-    "redpanda-":      ("red-panda",       "Red Panda"),
-    "sourceaudio-":   ("source-audio",    "Source Audio"),
-    "valeton-":       ("valeton",         "Valeton"),
-}
-
-SKIP_IDS = {"custom-midi"}  # not a pedal, no per-pedal page
-
-
-def brand_for(pid):
-    for prefix, (slug, name) in BRAND_MAP.items():
-        if pid.startswith(prefix):
-            return prefix, slug, name
-    return None, None, None
-
-
-def slugify_name(name):
-    """Turn a brand-page display name into the same slug used in the JSON id."""
-    s = html.unescape(name)  # &rsquo; → ’, &#8209; → non-breaking hyphen
-    s = s.replace("\u2019", "").replace("'", "")  # curly and straight apostrophes
-    s = s.replace("\u2011", "-")                  # non-breaking hyphen → dash
-    s = s.lower()
-    s = re.sub(r"[^a-z0-9]+", "-", s)
-    return s.strip("-")
-
-
-def norm_name(name):
-    """Aggressively normalise a display name for cross-source matching."""
-    s = html.unescape(name)
-    s = re.sub(r"[^A-Za-z0-9]+", "", s).lower()
-    return s
-
-
-def _slug_from_pid(pid, prefix):
-    """Strip the brand prefix off a pid to get the per-pedal slug."""
-    return pid[len(prefix):] if prefix and pid.startswith(prefix) else pid
 
 
 def _soon_lede(profile):
@@ -122,82 +60,23 @@ def _soon_lede(profile):
 
 
 def load_brand_copy():
-    """Return {pid: (display_name, one_liner, is_audited)}.
+    """Return {pid: (display_name, one_liner, is_available)}.
 
-    Pulls hand-authored copy from brand-page `now` entries. For `soon`
-    entries — pedals built but not yet audited — synthesises a factual
-    one-liner from the JSON so the per-pedal page can still exist as a
-    retrieval surface for search. Matching is name-first with a slug
-    fallback for the few cases where the brand-page short name
-    (e.g. "M5") doesn't equal the JSON name ("M5 Stompbox Modeler")."""
-    by_brand_now = {b["slug"]: b.get("now", []) for b in bbp.BRANDS}
-    by_brand_soon = {b["slug"]: b.get("soon", []) for b in bbp.BRANDS}
-
-    # {brand_slug: {norm_json_name: pid, "slug:" + per-pedal-slug: pid}}
-    profiles_by_brand = {}
-    for path in glob.glob(os.path.join(PROFILE_DIR, "*.json")):
-        pid = os.path.basename(path)[:-5]
-        prefix, bslug, _ = brand_for(pid)
-        if not bslug:
-            continue
-        try:
-            with open(path) as fh:
-                jname = json.load(fh).get("name", "")
-        except Exception:
-            continue
-        lookup = profiles_by_brand.setdefault(bslug, {})
-        lookup[norm_name(jname)] = pid
-        lookup["slug:" + _slug_from_pid(pid, prefix)] = pid
-
-    def resolve(bslug, display_name, explicit_slug=None):
-        lookup = profiles_by_brand.get(bslug, {})
-        if explicit_slug:
-            pid = lookup.get("slug:" + explicit_slug)
-            if pid:
-                return pid
-        pid = lookup.get(norm_name(display_name))
-        if pid:
-            return pid
-        return lookup.get("slug:" + slugify_name(display_name))
-
+    Available pedals take their line from the brand plan (hand line, or the
+    factual fallback). Releasing pedals get a factual line from the profile so
+    their page can exist as a retrieval surface. Withheld pedals get nothing."""
     out = {}
-    for bslug, entries in by_brand_now.items():
-        for entry in entries:
-            if len(entry) == 3:
-                display_name, slug_hint, desc = entry
-            else:
-                display_name, desc = entry
-                slug_hint = None
-            pid = resolve(bslug, display_name, slug_hint)
-            if pid:
-                out[pid] = (display_name, desc, True)
-
-    for bslug, entries in by_brand_soon.items():
-        # Eventide is pulled brand-wide (CLAUDE.md, 2026-09-04) — no detail
-        # pages for Eventide pedals. The profiles still ship in the app;
-        # they're held back from the public retrieval surface.
-        if bslug == "eventide":
-            continue
-        for entry in entries:
-            if isinstance(entry, (list, tuple)):
-                display_name = entry[0]
-                slug_hint = entry[1] if len(entry) > 1 else None
-            else:
-                display_name, slug_hint = entry, None
-            pid = resolve(bslug, display_name, slug_hint)
-            if not pid or pid in out:
-                continue
-            try:
-                profile = load_profile(pid)
-            except Exception:
-                continue
-            out[pid] = (display_name, _soon_lede(profile), False)
+    plan, _todos = bbp.brand_plan()
+    for b in plan:
+        for pid, name, _slug, line in b["cards"]:
+            out[pid] = (name, line, True)
+        for r in b["soon"]:
+            out[r["id"]] = (html.escape(r["name"]), _soon_lede(load_profile(r["id"])), False)
     return out
 
 
 def load_profile(pid):
-    with open(os.path.join(PROFILE_DIR, pid + ".json")) as fh:
-        return json.load(fh)
+    return site_data.load_profile(pid)
 
 
 def machine_rows(profile):
@@ -505,7 +384,7 @@ footer .social svg{{width:18px;height:18px;display:block}}
 
   <h2>Facts</h2>
   <div class="facts">
-    <p>Available on iPhone, iPad and Mac. Connects over Bluetooth LE MIDI (with a WIDI Jack or equivalent), Wi&#8209;Fi (RTP&#8209;MIDI) or USB. Bluetooth pairing happens inside the app on iPhone and iPad; on Mac you pair in Audio MIDI Setup.</p>
+    <p>{platforms} Connects over Bluetooth LE MIDI (with a WIDI Jack or equivalent), Wi&#8209;Fi (RTP&#8209;MIDI) or USB. Bluetooth pairing happens inside the app on iPhone and iPad; on Mac you pair in Audio MIDI Setup.</p>
     <p>Presets live in the app library. Save what you want to the pedal from any preset, in any order. Every knob on the front of the {display_name} and every parameter behind it are on the same screen.</p>
     <p class="price">{build_note} <a href="../">The rest of the {brand_short} line is here.</a></p>
   </div>
@@ -592,12 +471,7 @@ def build_jsonld(brand_name, brand_slug, display_name, pedal_slug, desc_plain):
 
 
 def render_page(pid, profile, brand_slug, brand_name, display_name, desc, is_audited):
-    pedal_slug = pid[pid.index("-") + 1:]  # e.g. walrus-r1-mkii → r1-mkii
-    # For chasebliss- / line6- the JSON prefix is one token; peel it off:
-    for prefix in BRAND_MAP:
-        if pid.startswith(prefix):
-            pedal_slug = pid[len(prefix):]
-            break
+    pedal_slug = site_data.pedal_slug(pid)
 
     rows, total_controls = machine_rows(profile)
     globals_n = len(profile.get("globalParameters", []))
@@ -665,6 +539,7 @@ def render_page(pid, profile, brand_slug, brand_name, display_name, desc, is_aud
         ipad_frame=ipad_frame,
         build_note=build_note,
         jsonld=jsonld,
+        platforms=site_data.platform_sentence(),
         today=datetime.date.today().strftime("%-d %B %Y"),
     )
 
@@ -672,44 +547,21 @@ def render_page(pid, profile, brand_slug, brand_name, display_name, desc, is_aud
 def main():
     copy = load_brand_copy()
     written = 0
-    missing_copy = []
-    skipped = []
-
-    for path in sorted(glob.glob(os.path.join(PROFILE_DIR, "*.json"))):
-        pid = os.path.basename(path)[:-5]
-        if pid in SKIP_IDS or "AUTHORING" in pid.upper():
-            continue
-        prefix, brand_slug, brand_name = brand_for(pid)
-        if not brand_slug:
-            skipped.append((pid, "unknown brand prefix"))
-            continue
-        if pid not in copy:
-            missing_copy.append(pid)
-            continue
-
+    for pid in sorted(copy):
+        _prefix, brand_slug, brand_name = site_data.brand(pid)
         display_name, desc, is_audited = copy[pid]
         profile = load_profile(pid)
         pedal_slug, html_out = render_page(
             pid, profile, brand_slug, brand_name, display_name, desc, is_audited,
         )
-
         out_dir = os.path.join(OUT_ROOT, brand_slug, pedal_slug)
         os.makedirs(out_dir, exist_ok=True)
-        out_path = os.path.join(out_dir, "index.html")
-        with open(out_path, "w") as fh:
+        with open(os.path.join(out_dir, "index.html"), "w") as fh:
             fh.write(html_out)
         written += 1
-        print(f"  wrote {brand_slug}/{pedal_slug}/")
-
-    print(f"\n{written} pages written.")
-    if missing_copy:
-        print(f"\n{len(missing_copy)} available pedal(s) with no brand-page copy — skipped:")
-        for pid in missing_copy:
-            print(f"  - {pid}")
-    if skipped:
-        print("\nSkipped:")
-        for pid, why in skipped:
-            print(f"  - {pid}: {why}")
+    print(f"{written} pedal pages written "
+          f"({sum(1 for v in copy.values() if v[2])} available, "
+          f"{sum(1 for v in copy.values() if not v[2])} releasing).")
 
 
 if __name__ == "__main__":

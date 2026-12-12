@@ -11,21 +11,17 @@ Run after any profile is added or promoted:
 
 import collections
 import datetime
-import glob
+
 import html
 import json
 import os
 
-PROFILE_DIR = os.path.expanduser(
-    "~/Developer/PedalEditor/PedalEditorCore/Sources/PedalEditorCore/"
-    "Resources/PedalProfiles"
-)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                    "PedalEditor", "reference", "index.html")
 
-# Single source of truth for what has shipped. Promote a pedal in
-# build_profiles_page.py only; this page follows automatically.
-from build_profiles_page import AVAILABLE_IDS, AVAILABLE_PREFIXES, pedal_href  # noqa: E402
+# What has shipped comes from the release manifest (site_data); see site_data.py.
+import site_data  # noqa: E402
+from build_profiles_page import load, pedal_href  # noqa: E402
 
 TABS = [
     ("Editor",
@@ -90,27 +86,6 @@ LEDE = (
 )
 
 
-def is_available(pid):
-    return pid.startswith(AVAILABLE_PREFIXES) or pid in AVAILABLE_IDS
-
-
-def load():
-    avail, deck = collections.defaultdict(list), collections.defaultdict(list)
-    for path in sorted(glob.glob(os.path.join(PROFILE_DIR, "*.json"))):
-        pid = os.path.basename(path)[:-5]
-        if "AUTHORING" in pid.upper():
-            continue
-        try:
-            with open(path) as fh:
-                d = json.load(fh)
-        except (ValueError, OSError):
-            continue
-        mfr = (d.get("manufacturer") or "Other").strip()
-        model = (d.get("name") or pid).strip()
-        (avail if is_available(pid) else deck)[mfr].append((model, pid))
-    return avail, deck
-
-
 def brand_rows(groups, link=False):
     rows = []
     for mfr in sorted(groups, key=lambda m: m.lower()):
@@ -157,7 +132,7 @@ def build():
         lede=LEDE, tabs=tabs, faq=faq, faq_ld=faq_ld,
         avail_rows=brand_rows(avail, link=True), deck_rows=brand_rows(deck),
         n_avail=n_avail, n_deck=n_deck, total=n_avail + n_deck,
-        n_brands=len(set(avail) | set(deck)), updated=updated,
+        updated=updated,
     )
 
 
@@ -276,7 +251,7 @@ footer .social svg{{width:18px;height:18px;display:block}}
     <li><strong>Library:</strong> {n_avail} profiles in the app now; {n_deck} more built and releasing. Both listed above in full.</li>
     <li><strong>Privacy:</strong> no account, no advertising, no cross-app tracking, no server of ours. Anonymous usage telemetry (via TelemetryDeck) &mdash; not linked to any user identity.</li>
     <li><strong>Files:</strong> full library backup, per-pedal library export, and a plain-text MIDI log export.</li>
-    <li><strong>Free forever:</strong> the 128 Knobs general-purpose MIDI profile.</li>
+    <li><strong>Included:</strong> the 128 Knobs general-purpose MIDI profile.</li>
     <li><a href="https://apps.apple.com/us/app/pedaleditor/id6761016084">App Store</a> &middot; <a href="../profiles/">Every profile</a> &middot; <a href="../privacy/">Privacy policy</a></li>
   </ul>
 

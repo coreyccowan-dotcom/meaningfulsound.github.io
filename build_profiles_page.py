@@ -1,125 +1,40 @@
 #!/usr/bin/env python3
-"""Regenerate PedalEditor/profiles/index.html from the app's bundled profile JSON.
+"""Regenerate PedalEditor/profiles/index.html from the release manifest.
 
-Run after any profile is added or promoted:
-    python3 build_profiles_page.py
-
-Promoting a brand to Available Now: add its id prefix (or exact ids) to AVAILABLE.
+Run through ~/Developer/PedalEditor/scripts/release_site.py. What is available,
+releasing or withheld comes from site_data (the manifest exported from the
+released build's AuditedProfiles.swift) — there is no list to edit here.
+Withheld pedals (Eventide) are not listed. 128 Knobs is not a pedal and is
+not counted.
 """
 
 import collections
 import datetime
-import glob
 import html
-import json
 import os
 
-PROFILE_DIR = os.path.expanduser(
-    "~/Developer/PedalEditor/PedalEditorCore/Sources/PedalEditorCore/"
-    "Resources/PedalProfiles"
-)
+import site_data
+
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                    "PedalEditor", "profiles", "index.html")
 
-AVAILABLE_PREFIXES = (
-    "strymon-",       # 21/21 complete
-    "walrus-",        # 10/10 complete
-    "uafx-",          # 14/14 complete (7 amps pre-SOP + 7 effects Batches 2-3)
-    "meris-",         # 8/8 complete (LVX pre-SOP + 7 Batches 1-2-4)
-    "jacksonaudio-",  # 5/5 complete (Batch 4 brand-open-and-close)
-    "hologram-",      # 3/3 complete (Microcosm + Chroma Console + DreamSequence)
-)
-AVAILABLE_IDS = {
-    "line6-dl4-mkii", "custom-midi",
-    # Chase Bliss (5/26 — stays as exact ids, large unaudited pool)
-    "chasebliss-mood-mkii", "chasebliss-habit",
-    "chasebliss-generation-loss-mkii",
-    "chasebliss-blooper", "chasebliss-dark-world",
-    # Boss (2/5)
-    "boss-dd500", "boss-re202",
-    # Empress (2/5)
-    "empress-echosystem", "empress-reverb",
-    # Source Audio (2/19)
-    "sourceaudio-nemesis", "sourceaudio-ventris",
-    # EHX (1/6)
-    "ehx-pog3",
-    # Keeley (1/1 — exact id, defensive against future adds)
-    "keeley-nocturne",
-    # Alexander (1/19)
-    "alexander-radical-delay-dx",
-    # Old Blood Noise (1/7)
-    "oldbloodnoise-dark-star-stereo",
-    # Red Panda (1/5)
-    "redpanda-particle-v2",
-    # Digitech (1/3)
-    "digitech-whammy",
-    # GFI (1/5)
-    "gfi-specular-tempus",
-    # Valeton (1/1 — exact id, brand opened by GP-5 2026-11-08)
-    "valeton-gp-5",
-    # Eventide (h9 / space / timefactor) pulled 2026-09-04. Audited and fixed,
-    # but held back as a product call — see the eventide block in
-    # build_brand_pages.py. Must stay out of AuditedProfiles.swift too.
-}
-
-# pid prefix → brand directory under /PedalEditor/. Mirror of build_pedal_pages.py.
-BRAND_DIRS = {
-    "strymon-":          "strymon",
-    "walrus-":           "walrus-audio",
-    "meris-":            "meris",
-    "uafx-":             "uafx",
-    "line6-":            "line-6",
-    "chasebliss-":       "chase-bliss",
-    "hologram-":         "hologram",
-    "eventide-":         "eventide",
-    "alexander-":        "alexander",
-    "boss-":             "boss",
-    "digitech-":         "digitech",
-    "ehx-":              "ehx",
-    "empress-":          "empress",
-    "gfi-":              "gfi",
-    "jacksonaudio-":     "jackson-audio",
-    "keeley-":           "keeley",
-    "oldbloodnoise-":    "old-blood-noise",
-    "redpanda-":         "red-panda",
-    "sourceaudio-":      "source-audio",
-    "valeton-":          "valeton",
-}
-
 
 def pedal_href(pid):
-    """Return the ../{brand}/{slug}/ URL for a pid, or None if no per-pedal page."""
-    for prefix, brand_dir in BRAND_DIRS.items():
-        if pid.startswith(prefix):
-            slug = pid[len(prefix):]
-            page = os.path.join(
-                os.path.dirname(os.path.abspath(__file__)),
-                "PedalEditor", brand_dir, slug, "index.html",
-            )
-            if os.path.exists(page):
-                return f"../{brand_dir}/{slug}/"
-            return None
-    return None
+    return site_data.pedal_href(pid, from_depth=1)
 
 
 def is_available(pid):
-    return pid.startswith(AVAILABLE_PREFIXES) or pid in AVAILABLE_IDS
+    return site_data.is_available(pid)
 
 
 def load():
+    """({manufacturer: [(model, pid)]} available, same for releasing)."""
     avail, deck = collections.defaultdict(list), collections.defaultdict(list)
-    for path in sorted(glob.glob(os.path.join(PROFILE_DIR, "*.json"))):
-        pid = os.path.basename(path)[:-5]
-        if "AUTHORING" in pid.upper():
+    for pid, r in sorted(site_data.PEDALS.items()):
+        if r["status"] == "withheld":
             continue
-        try:
-            with open(path) as fh:
-                d = json.load(fh)
-        except (ValueError, OSError):
-            continue
-        mfr = (d.get("manufacturer") or "Other").strip()
-        model = (d.get("modelName") or d.get("name") or pid).strip()
-        (avail if is_available(pid) else deck)[mfr].append((model, pid))
+        mfr = r["manufacturer"] or "Other"
+        (avail if r["status"] == "available" else deck)[mfr].append((r["name"], pid))
     return avail, deck
 
 
@@ -152,8 +67,7 @@ def main():
         n_avail=n_avail,
         n_deck=n_deck,
         n_total=n_avail + n_deck,
-        n_avail_brands=len(avail),
-        n_deck_brands=len(deck),
+        brand_list=site_data.brand_list(),
         available=section(avail, link=True),
         ondeck=section(deck),
         updated=updated,
@@ -170,7 +84,7 @@ TEMPLATE = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Every Profile &mdash; PedalEditor | Meaningful Sound</title>
-<meta name="description" content="The complete PedalEditor profile reference: {n_avail} pedal profiles in the app today, from Strymon, Walrus Audio, Meris, UAFX, Line 6, Chase Bliss, Hologram, Jackson Audio, Alexander Pedals, Boss, DigiTech, Electro-Harmonix, Empress Effects, GFI System, Keeley Electronics, Old Blood Noise, Red Panda, Source Audio and Valeton, plus {n_deck} more built and releasing on a rolling basis.">
+<meta name="description" content="The complete PedalEditor profile reference: {n_avail} pedal profiles in the app today, from {brand_list}, plus {n_deck} more built and releasing on a rolling basis.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#e8dfc8">
 <link rel="canonical" href="https://meaningfulsound.net/PedalEditor/profiles/">
