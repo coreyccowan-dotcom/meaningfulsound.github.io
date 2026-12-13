@@ -325,6 +325,14 @@ footer .social{{display:inline-flex;align-items:center;justify-content:center;wi
 footer .social svg{{width:18px;height:18px;display:block}}
 .updated{{width:100%}}
 @media(max-width:720px){{h1{{font-size:2.4em}}.title-card{{padding-top:36px}}}}
+/* Wide screens: wider column; phones unchanged. */
+@media(min-width:901px){{
+  .wrap{{max-width:1240px;padding:0 40px}}
+  .lede,.note{{max-width:40em}}
+  .cards{{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}}
+  .cards .pedal{{margin:0;height:100%}}
+  .cost p,.facts p{{max-width:44em}}
+}}
 </style>
 </head>
 <body>
@@ -471,7 +479,7 @@ def main():
             now = (
                 f'  <h2>Available Now &mdash; {n} pedal{"" if n == 1 else "s"}</h2>\n'
                 '  <p class="note">In the app today. Every one built to spec.</p>\n'
-                f'{cards}'
+                f'  <div class="cards">\n{cards}\n  </div>'
             )
         soon = ""
         if b["soon"]:

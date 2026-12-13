@@ -339,6 +339,14 @@ footer .social svg{{width:18px;height:18px;display:block}}
   .shots{{--device-h:320px;gap:18px}}
   .machines ul{{grid-template-columns:1fr}}
 }}
+/* Wide screens: wider column; phones unchanged. */
+@media(min-width:901px){{
+  .wrap{{max-width:1240px;padding:0 40px}}
+  .lede{{max-width:40em}}
+  .shots{{--device-h:560px;width:100%;margin-left:0}}
+  .machines ul{{grid-template-columns:repeat(3,1fr)}}
+  .facts p{{max-width:44em}}
+}}
 </style>
 </head>
 <body>

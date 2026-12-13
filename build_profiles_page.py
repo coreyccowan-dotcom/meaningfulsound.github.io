@@ -138,6 +138,13 @@ footer .social{{display:inline-flex;align-items:center;justify-content:center;wi
 footer .social svg{{width:18px;height:18px;display:block}}
 .updated{{width:100%}}
 @media(max-width:720px){{h1{{font-size:2.3em}}}}
+/* Wide screens: wider column; phones unchanged. */
+@media(min-width:901px){{
+  .wrap{{max-width:1240px;padding:0 40px}}
+  .lede,.note{{max-width:40em}}
+  .cards{{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}}
+  .cards .brandblock{{margin:0;height:100%}}
+}}
 </style>
 </head>
 <body>
@@ -157,11 +164,15 @@ footer .social svg{{width:18px;height:18px;display:block}}
 
   <h2>Available Now &mdash; {n_avail} pedals</h2>
   <p class="note">Audited and in the app today.</p>
+<div class="cards">
 {available}
+  </div>
 
   <h2>Built &amp; Releasing &mdash; {n_deck} pedals</h2>
   <p class="note">Already built. They arrive brand by brand, each checked against its manual first.</p>
+<div class="cards">
 {ondeck}
+  </div>
 
   <footer>
     <a href="/PedalEditor/">PedalEditor</a>

@@ -187,6 +187,11 @@ footer .social{{display:inline-flex;align-items:center;justify-content:center;wi
 footer .social svg{{width:18px;height:18px;display:block}}
 .updated{{width:100%;text-align:center}}
 @media(max-width:720px){{h1{{font-size:1.8em}}}}
+/* Wide screens: wider column; phones unchanged. */
+@media(min-width:901px){{
+  .wrap{{max-width:1240px;padding:0 40px}}
+  .lede,p,ul{{max-width:48em}}
+}}
 </style>
 </head>
 <body>
