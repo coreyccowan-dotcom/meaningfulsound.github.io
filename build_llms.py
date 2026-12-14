@@ -21,10 +21,9 @@ def plain(s):
 def summary(plan):
     n, m = sd.N_AVAILABLE, sd.N_RELEASING
     return (
-        "\n- [PedalEditor](https://meaningfulsound.net/PedalEditor/): A wireless editor for MIDI guitar "
+        "\n- [PedalEditor](https://meaningfulsound.net/PedalEditor/): A MIDI controller and editor for guitar "
         "pedals. From an iPhone, iPad or Apple Silicon Mac it recalls presets and edits parameters over "
-        "Bluetooth LE MIDI or Wi-Fi (RTP-MIDI), using Program Change and Control Change; USB is supported "
-        "too. It works with pedals from any brand, including the ones the manufacturer never made an editor "
+        "Bluetooth LE MIDI, Wi-Fi (RTP-MIDI) or USB, using Program Change and Control Change. It works with pedals from any brand, including the ones the manufacturer never made an editor "
         "for. Every supported pedal has a profile built from the manufacturer's manual: "
         f"{n} in the app today, from {sd.brand_count_phrase(plan)}. A further {m} profiles are already "
         "built and releasing on a rolling basis — every one is checked against the manufacturer's "

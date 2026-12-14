@@ -77,12 +77,7 @@ FAQ = [
 ]
 
 LEDE = (
-    "PedalEditor is a wireless editor for MIDI guitar pedals. From an iPhone, iPad "
-    "or Mac it recalls presets and edits parameters over Bluetooth LE MIDI or "
-    "Wi-Fi, using Program Change and Control Change &mdash; nothing plugged into "
-    "the board, nothing to crouch over. USB is there if you would rather be wired. "
-    "It works with pedals from any brand, including the ones the manufacturer "
-    "never made an editor for."
+    "PedalEditor is a MIDI controller and editor for guitar pedals. From an iPhone, iPad or Mac it recalls presets and edits parameters over Bluetooth LE MIDI, Wi-Fi or USB, using Program Change and Control Change &mdash; nothing plugged into the board, nothing to crouch over. It works with pedals from any brand, including the ones the manufacturer never made an editor for."
 )
 
 
@@ -141,8 +136,8 @@ PAGE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PedalEditor Reference &mdash; Wireless MIDI Editor for Guitar Pedals</title>
-<meta name="description" content="PedalEditor is a wireless editor for MIDI guitar pedals on iPhone, iPad and Mac. Recall presets and edit parameters over Bluetooth LE MIDI or Wi-Fi using Program Change and CC. Every supported pedal is listed.">
+<title>PedalEditor Reference &mdash; Bluetooth, Wi-Fi and USB MIDI Controller for Guitar Pedals</title>
+<meta name="description" content="PedalEditor is a MIDI controller and editor for guitar pedals on iPhone, iPad and Mac. Recall presets and edit parameters over Bluetooth LE MIDI, Wi-Fi or USB using Program Change and CC. Every supported pedal is listed.">
 <link rel="canonical" href="https://meaningfulsound.net/PedalEditor/reference/">
 <script type="application/ld+json">
 {faq_ld}

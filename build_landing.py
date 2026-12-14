@@ -19,9 +19,9 @@ PAGE = os.path.join(HERE, "PedalEditor", "index.html")
 
 
 def meta(n):
-    return (f'<meta name="description" content="PedalEditor talks to your guitar pedals over '
-            f'Bluetooth or Wi-Fi, keeps every preset in one library across brands, and changes '
-            f'the whole board when the song changes. iPhone, iPad and Apple Silicon Mac. {n} pedals from '
+    return (f'<meta name="description" content="PedalEditor is a MIDI controller for guitar pedals on '
+            f'iPhone, iPad and Apple Silicon Mac, over Bluetooth, Wi-Fi or USB. It keeps every preset in one '
+            f'library across brands and changes the whole board when the song changes. {n} pedals from '
             f'{html.escape(sd.brand_list())}, each built from the manufacturer\'s manual and audited.">')
 
 
@@ -49,8 +49,8 @@ def jsonld(n):
         "applicationCategory": "MusicApplication",
         "operatingSystem": ", ".join(os_parts),
         "description": (
-            "PedalEditor talks to MIDI guitar pedals over Bluetooth LE, Wi-Fi (RTP-MIDI) or USB, "
-            "keeps every preset in one library across brands, and changes the whole board by song "
+            "PedalEditor is a MIDI controller for guitar pedals over Bluetooth LE, Wi-Fi (RTP-MIDI) or USB. "
+            "It keeps every preset in one library across brands and changes the whole board by song "
             f"and song section. {n} pedals supported across {sd.brand_list()}, each profile built "
             "from the manufacturer's manual and audited before release."
             + (" Also runs on Apple Silicon Macs as the iPad app." if mac.get("designedForIPad") else "")),
