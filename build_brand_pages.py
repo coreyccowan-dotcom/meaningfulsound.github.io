@@ -56,13 +56,13 @@ BRANDS = [
   ("ACS1", "acs1-mk1", "3 voices &mdash; Fullerton, London, Dartford &mdash; and {controls} controls. The MkII would double it."),
   ("ACS1 MkII", "acs1-mk2", "6 voices, {controls} controls. The same 3 rooms as the original, then 3 more added in the revision."),
   ("D1", "d1", "5 delay machines, {controls} controls. Digital, Mod, Vintage, Dual, Reverse. The clean read on delay."),
-  ("D1 MkII", "d1-mkii", "6 machines, {controls} controls. Everything the D1 said, plus Grain. The number grew accordingly."),
+  ("D1 MKII", "d1-mkii", "6 machines, {controls} controls. Everything the D1 said, plus Grain. The number grew accordingly."),
   ("M1", "m1", "6 machines, 18 modes, {controls} controls. Chorus, Phaser, Tremolo, Vibrato, Rotary, Filter &mdash; 3 readings of each."),
-  ("M1 MkII", "m1-mkii", "The same 6 machines, modes renamed, {controls} controls. 7 more than the original. The difference is in the details."),
+  ("M1 MKII", "m1-mkii", "The same 6 machines, modes renamed, {controls} controls. 7 more than the original. The difference is in the details."),
   ("Meraki", "meraki", "3 machines, 3 modes, {controls} controls, 1 preset slot. Stereo analog delay with more to say than the enclosure implies."),
   ("Qi Etherealizer", "qi", "1 machine, {controls} controls, 127 preset slots. Unusual arithmetic for an unusual pedal."),
   ("R1", "r1", "6 reverb machines &mdash; Spring, Hall, Plate, BFR, RFRCT, Air &mdash; and {controls} controls. The original map."),
-  ("R1 MkII", "r1-mkii", "The same 6 machines, {controls} controls. The pedal kept its rooms; the profile grew to match what the MkII added."),
+  ("R1 MKII", "r1-mkii", "The same 6 machines, {controls} controls. The pedal kept its rooms; the profile grew to match what the MkII added."),
  ],
  "cost": "10 manuals. The M1 family alone runs to nearly 250 controls across 6 machines and 18 modes &mdash; the kind of profile that takes a while to get right. The ACS1 doubled between versions. The R1 gained 22 controls without changing its machine list. Every range confirmed, one at a time.",
 },
@@ -250,7 +250,7 @@ PAGE = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Speaks Fluent {brand} &mdash; PedalEditor | Meaningful Sound</title>
-<meta name="description" content="{blurb} Control them from iPhone, iPad or Mac over Bluetooth.">
+<meta name="description" content="{blurb} Control them from iPhone, iPad or {mac} over Bluetooth.">
 <meta name="author" content="Meaningful Sound">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#e8dfc8">
@@ -494,6 +494,7 @@ def main():
             cost = ('  <h2>What fluency cost</h2>\n  <div class="cost">\n'
                     f'    <p>{b["cost"]}</p>\n  </div>\n')
         page = PAGE.format(
+        mac=site_data.mac_name(),
             brand=b["brand"], slug=b["slug"], blurb=html.escape(b["blurb"], quote=True),
             lede=b["lede"], now=now, soon=soon, cost_block=cost,
             platforms=site_data.platform_sentence(), updated=updated,

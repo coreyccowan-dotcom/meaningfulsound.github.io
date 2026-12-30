@@ -13,7 +13,10 @@ Checks:
   4. Withheld brands appear only on their own explanatory brand page.
   5. Every JSON-LD block and sitemap.xml parse.
   6. The copy rules (the app repo's scripts/copy_lint.py) pass on every
-     generated PedalEditor page and the llms files.
+     generated PedalEditor page and the llms files — including the product-fact
+     rules (platforms, privacy posture).
+  7. Every pedal and brand is spelled the way its profile spells it
+     (copy_lint.lint_names) — a crawler counts two spellings as two things.
 """
 
 import glob
@@ -109,7 +112,9 @@ def main():
 
     # 4 + 6. withheld brands and copy rules
     files = sorted(glob.glob(os.path.join(HERE, "PedalEditor", "**", "index.html"), recursive=True))
-    files += [os.path.join(HERE, "llms.txt"), os.path.join(HERE, "llms-full.txt")]
+    files += [os.path.join(HERE, "llms.txt"), os.path.join(HERE, "llms-full.txt"),
+              os.path.join(HERE, "index.html")]  # the studio page describes PedalEditor too
+    canon = copy_lint.canon_from_rows(sd.PROFILES.values())
     withheld_dirs = [os.path.join(HERE, "PedalEditor", s) + os.sep for s in sd.WITHHELD_BRAND_SLUGS]
     for f in files:
         rel = os.path.relpath(f, HERE)
@@ -123,6 +128,9 @@ def main():
         text = copy_lint.to_text(raw) if f.endswith(".html") else raw
         allow = ("Eventide is pulled",) if own_page else ()
         for p in copy_lint.lint(text, rel, allow=allow):
+            fail(p)
+        # 7. one spelling per pedal and brand, the profile's (copy_lint.lint_names)
+        for p in copy_lint.lint_names(text, rel, canon):
             fail(p)
 
     # 5. structured data

@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-Meaningful Sound is an independent studio building native iOS, iPadOS, and macOS apps for working musicians. Best known for **PedalEditor** — a MIDI controller and editor for guitar pedals over Bluetooth, Wi-Fi or USB, run from an iPhone, iPad or Mac over Bluetooth LE MIDI or Wi-Fi, with a cross-brand preset library that follows songs, song sections and setlists. Apps: PedalEditor (shipping), Fretboard Origin (shipping), SongForm (coming soon). Privacy: no accounts, no ads, no cross-app tracking. PedalEditor collects anonymous usage telemetry (TelemetryDeck) — not linked to any user identity. Fretboard Origin and SongForm collect nothing. iCloud sync uses the user's personal account. Contact: Instagram [@pedaleditor](https://instagram.com/pedaleditor), TikTok [@pedaleditor](https://tiktok.com/@pedaleditor), YouTube [@meaningfulsound](https://youtube.com/@meaningfulsound).
+Meaningful Sound is an independent studio building native iOS, iPadOS, and macOS apps for working musicians. Best known for **PedalEditor** — a MIDI controller and editor for guitar pedals over Bluetooth, Wi-Fi or USB, run from an iPhone, iPad or Apple Silicon Mac, with a cross-brand preset library that follows songs, song sections and setlists. Apps: PedalEditor (shipping), Fretboard Origin (shipping), SongForm (coming soon). Privacy: no accounts, no ads, no cross-app tracking. PedalEditor collects anonymous usage telemetry (TelemetryDeck) — not linked to any user identity. Fretboard Origin and SongForm collect nothing. iCloud sync uses the user's personal account. Contact: Instagram [@pedaleditor](https://instagram.com/pedaleditor), TikTok [@pedaleditor](https://tiktok.com/@pedaleditor), YouTube [@meaningfulsound](https://youtube.com/@meaningfulsound).
 
 > Independent studio building native iOS, iPadOS, and macOS apps for working musicians. Makers of PedalEditor, Fretboard Origin, and SongForm.
 
@@ -31,7 +31,7 @@ Contact: Instagram [@pedaleditor](https://instagram.com/pedaleditor), TikTok [@p
 
 ### What It Is
 
-PedalEditor is a MIDI controller and editor for guitar pedals. From an iPhone, iPad or Mac it recalls presets and edits parameters over Bluetooth LE MIDI, Wi-Fi or USB, using Program Change and Control Change — nothing plugged into the board, nothing to crouch over. It works with pedals from any brand, including the ones the manufacturer never made an editor for.
+PedalEditor is a MIDI controller and editor for guitar pedals. From an iPhone, iPad or Apple Silicon Mac it recalls presets and edits parameters over Bluetooth LE MIDI, Wi-Fi or USB, using Program Change and Control Change — nothing plugged into the board, nothing to crouch over. It works with pedals from any brand, including the ones the manufacturer never made an editor for.
 
 Most MIDI pedals ship with a printed CC chart and no app. PedalEditor supplies the app: every supported pedal has a profile built by reading that manufacturer's published MIDI implementation, so each control appears as what it actually is rather than as a numbered slider.
 
@@ -46,7 +46,7 @@ Most MIDI pedals ship with a printed CC chart and no app. PedalEditor supplies t
 
 - **Bluetooth LE MIDI** — paired inside the app on iPhone and iPad; in Audio MIDI Setup on Mac. The link is owned by the operating system, so it reconnects on its own.
 - **Wi-Fi** — RTP-MIDI network sessions, which appear as ordinary MIDI destinations.
-- **USB** — any class-compliant Core MIDI interface, on iPad or Mac.
+- **USB** — any class-compliant Core MIDI interface, on iPhone, iPad or Apple Silicon Mac.
 
 An iPhone can also drive a Mac running PedalEditor over the local network, leaving the Mac connected to the rig. No dedicated footswitch controller is required; PedalEditor is the controller.
 

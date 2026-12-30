@@ -77,7 +77,7 @@ FAQ = [
 ]
 
 LEDE = (
-    "PedalEditor is a MIDI controller and editor for guitar pedals. From an iPhone, iPad or Mac it recalls presets and edits parameters over Bluetooth LE MIDI, Wi-Fi or USB, using Program Change and Control Change &mdash; nothing plugged into the board, nothing to crouch over. It works with pedals from any brand, including the ones the manufacturer never made an editor for."
+    "PedalEditor is a MIDI controller and editor for guitar pedals. From an iPhone, iPad or Apple Silicon Mac it recalls presets and edits parameters over Bluetooth LE MIDI, Wi-Fi or USB, using Program Change and Control Change &mdash; nothing plugged into the board, nothing to crouch over. It works with pedals from any brand, including the ones the manufacturer never made an editor for."
 )
 
 
@@ -137,7 +137,7 @@ PAGE = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PedalEditor Reference &mdash; Bluetooth, Wi-Fi and USB MIDI Controller for Guitar Pedals</title>
-<meta name="description" content="PedalEditor is a MIDI controller and editor for guitar pedals on iPhone, iPad and Mac. Recall presets and edit parameters over Bluetooth LE MIDI, Wi-Fi or USB using Program Change and CC. Every supported pedal is listed.">
+<meta name="description" content="PedalEditor is a MIDI controller and editor for guitar pedals on iPhone, iPad and Apple Silicon Mac. Recall presets and edit parameters over Bluetooth LE MIDI, Wi-Fi or USB using Program Change and CC. Every supported pedal is listed.">
 <link rel="canonical" href="https://meaningfulsound.net/PedalEditor/reference/">
 <script type="application/ld+json">
 {faq_ld}
@@ -218,7 +218,7 @@ footer .social svg{{width:18px;height:18px;display:block}}
   <ul>
     <li><strong>Bluetooth LE MIDI</strong> &mdash; paired inside the app on iPhone and iPad, in Audio&nbsp;MIDI&nbsp;Setup on Mac. The link is owned by the operating system, so it reconnects on its own.</li>
     <li><strong>Wi-Fi</strong> &mdash; RTP-MIDI network sessions, which appear as ordinary MIDI destinations.</li>
-    <li><strong>USB</strong> &mdash; any class-compliant Core MIDI interface, on iPad or Mac.</li>
+    <li><strong>USB</strong> &mdash; any class-compliant Core MIDI interface, on iPhone, iPad or Apple Silicon Mac.</li>
   </ul>
   <p>An iPhone can also drive a Mac running PedalEditor over the local network, leaving the Mac connected to the rig.</p>
 
@@ -247,7 +247,7 @@ footer .social svg{{width:18px;height:18px;display:block}}
 
   <h2>Facts</h2>
   <ul>
-    <li><strong>Platforms:</strong> iPhone and iPad on iOS/iPadOS 17, Mac on macOS 14 Sonoma. All native; no web wrapper.</li>
+    <li><strong>Platforms:</strong> iPhone, iPad and Apple Silicon Macs (iOS and iPadOS 17 or later, macOS 14 Sonoma or later). All native; no web wrapper.</li>
     <li><strong>Library:</strong> {n_avail} profiles in the app now; {n_deck} more built and releasing. Both listed above in full.</li>
     <li><strong>Privacy:</strong> no account, no advertising, no cross-app tracking, no server of ours. Anonymous usage telemetry (via TelemetryDeck) &mdash; not linked to any user identity.</li>
     <li><strong>Files:</strong> full library backup, per-pedal library export, and a plain-text MIDI log export.</li>

@@ -28,12 +28,12 @@ def is_available(pid):
 
 
 def load():
-    """({manufacturer: [(model, pid)]} available, same for releasing)."""
+    """({brand name: [(model, pid)]} available, same for releasing)."""
     avail, deck = collections.defaultdict(list), collections.defaultdict(list)
     for pid, r in sorted(site_data.PEDALS.items()):
         if r["status"] == "withheld":
             continue
-        mfr = r["manufacturer"] or "Other"
+        mfr = r["brandName"] or "Other"  # one brand name everywhere (copy_lint.lint_names)
         (avail if r["status"] == "available" else deck)[mfr].append((r["name"], pid))
     return avail, deck
 

@@ -184,7 +184,7 @@ PAGE = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{brand} {display_name} &mdash; PedalEditor | Meaningful Sound</title>
-<meta name="description" content="{brand} {display_name_plain} in PedalEditor. {desc_plain} Control it from iPhone, iPad or Mac over Bluetooth.">
+<meta name="description" content="{brand} {display_name_plain} in PedalEditor. {desc_plain} Control it from iPhone, iPad or {mac} over Bluetooth.">
 <meta name="author" content="Meaningful Sound">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="theme-color" content="#e8dfc8">
@@ -533,6 +533,7 @@ def render_page(pid, profile, brand_slug, brand_name, display_name, desc, is_aud
         )
 
     return pedal_slug, PAGE.format(
+        mac=site_data.mac_name(),
         brand=brand_name,
         brand_short=brand_short,
         bslug=brand_slug,

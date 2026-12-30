@@ -139,6 +139,13 @@ def platform_sentence():
     return "Available on iPhone and iPad."
 
 
+def mac_name():
+    """'Apple Silicon Mac' or 'Mac', from the live App Store page (never typed).
+    copy_lint refuses a bare 'Mac' while facts.mac.appleSiliconOnly is true."""
+    mac = FACTS.get("mac") or {}
+    return "Apple Silicon Mac" if mac.get("appleSiliconOnly") else "Mac"
+
+
 def replace_region(text, name, content, path="?"):
     """Swap the text between <!-- gen:name --> and <!-- /gen:name -->."""
     import re as _re
